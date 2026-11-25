@@ -226,7 +226,7 @@ class CompletionRunner:
             passed = (result == expected)
 
         if passed:
-            print(f"\033[32m\u2714\033[0m", end='')
+            print(f"\033[32m\u2713\033[0m", end='')
         else:
             self.has_failed_tests = True
             print(f"\033[31mx\033[0m", end='')
