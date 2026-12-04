@@ -256,11 +256,15 @@ class CompletionGenerator():
             print(f"    {indent}*) COMPREPLY=($(compgen -W \"${{_{self.namespace}_subcommands[*]}} ${{_{self.namespace}_options[*]}}\" -- \"${{cur}}\")) ;;")
         else:
             if self.posarg_actions:
-
                 print(f"    {indent}'') COMPREPLY=($(compgen -W \"${{_{self.namespace}_options[*]}}\" -- \"${{cur}}\"))")
                 print(f"        {indent}case ${{posarg_number}} in")
                 for i,a in enumerate(self.posarg_actions):
-                    print(f"            {indent}{i}) COMPREPLY+=($(compgen -W \"{' '.join(a.choices)}\" -- \"${{cur}}\")) ;;")
+                    if a.choices:
+                        print(f"            {indent}{i}) COMPREPLY+=($(compgen -W \"{' '.join(a.choices)}\" -- \"${{cur}}\")) ;;")
+                    elif a.type is pathlib.Path:
+                        print(f"            {indent}{i}) _filedir ;;")
+                    else:
+                        print(f"            {indent}{i}) : TODO ;;")
                 print(f"    {indent}    esac ;;")
 
         print(f"{indent}esac")
