@@ -256,15 +256,22 @@ class CompletionGenerator():
             print(f"    {indent}*) COMPREPLY=($(compgen -W \"${{_{self.namespace}_subcommands[*]}} ${{_{self.namespace}_options[*]}}\" -- \"${{cur}}\")) ;;")
         else:
             if self.posarg_actions:
-                print(f"    {indent}'') COMPREPLY=($(compgen -W \"${{_{self.namespace}_options[*]}}\" -- \"${{cur}}\"))")
+                # TODO: THe case to use here should be '' if we are using get_completed_option
+                # and should otherwise be * if we are just looking at $prev... or should it:
+                # Suppose we use get_completed_option and completed_option ==
+               # '', then the star case will match which is what we want
+                print(f"    {indent}*) COMPREPLY=($(compgen -W \"${{_{self.namespace}_options[*]}}\" -- \"${{cur}}\"))")
                 print(f"        {indent}case ${{posarg_number}} in")
                 for i,a in enumerate(self.posarg_actions):
-                    if a.choices:
-                        print(f"            {indent}{i}) COMPREPLY+=($(compgen -W \"{' '.join(a.choices)}\" -- \"${{cur}}\")) ;;")
-                    elif a.type is pathlib.Path:
-                        print(f"            {indent}{i}) _filedir ;;")
+                    if self.with_functions:
+                        print(f"            {indent}{i}) _{self.namespace}_{a.dest}_values ;;")
                     else:
-                        print(f"            {indent}{i}) : TODO ;;")
+                        if a.choices:
+                            print(f"            {indent}{i}) COMPREPLY+=($(compgen -W \"{' '.join(a.choices)}\" -- \"${{cur}}\")) ;;")
+                        elif a.type is pathlib.Path:
+                            print(f"            {indent}{i}) _filedir ;;")
+                        else:
+                            print(f"            {indent}{i}) : TODO ;;")
                 print(f"    {indent}    esac ;;")
 
         print(f"{indent}esac")
@@ -280,6 +287,17 @@ class CompletionGenerator():
             else:
                 print(f"    : TODO")
             print("}\n")
+
+        for opt in self.posarg_actions:
+            print(f"_{self.namespace}_{opt.dest}_values(){{")
+            if opt.choices:
+                print(f"    COMPREPLY+=($(compgen -W '{' '.join(opt.choices)}' -- \"${{cur}}\"))")
+            elif opt.type is pathlib.Path:
+                print(f"    _filedir")
+            else:
+                print(f"    : TODO")
+            print("}\n")
+
         for subgen in self.subgenerators:
             subgen.print_value_function_stubs()
 

@@ -112,10 +112,10 @@ _git_push(){
     case $completed_option in
         --color) _git_push_color_values ;;
         --random) _git_push_random_values ;;
-        '') COMPREPLY=($(compgen -W "${_git_push_options[*]}" -- "${cur}"))
+        *) COMPREPLY=($(compgen -W "${_git_push_options[*]}" -- "${cur}"))
             case ${posarg_number} in
-                0) COMPREPLY+=($(compgen -W "upstream origin" -- "${cur}")) ;;
-                1) COMPREPLY+=($(compgen -W "main dev" -- "${cur}")) ;;
+                0) _git_push_remote_values ;;
+                1) _git_push_ref_values ;;
             esac ;;
     esac
 }
@@ -243,6 +243,14 @@ _git_push_color_values(){
 
 _git_push_random_values(){
     : TODO
+}
+
+_git_push_remote_values(){
+    COMPREPLY+=($(compgen -W 'upstream origin' -- "${cur}"))
+}
+
+_git_push_ref_values(){
+    COMPREPLY+=($(compgen -W 'main dev' -- "${cur}"))
 }
 
 _git_remote_add_name_values(){
