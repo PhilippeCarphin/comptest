@@ -2,6 +2,11 @@ import argparse
 import textwrap
 import pathlib
 import sys
+# TODO: Pass in a mapping { '-d': function_name } and instead of the normal
+# thing, options whose option strings contain '-d' will be set with function_name
+# instead and the user is expected to define that function.  We still write a
+# stub just so that if they don't, we don't get command not found.  Also we
+# should not print the normal function stubs for these options.
 
 # TODO: WITH FUNCTIONS: If false, just have COMPREPLY=($(compgen ...)) directly
 # in the case statements and don't create _X_{opt}_values functions.
