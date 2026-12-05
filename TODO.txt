@@ -1,0 +1,5 @@
+- Don't declare posarg_number or completed_option if not necessary
+- Add an option to only show options if ${cur} starts with '-' when there are
+  posargs
+- Don't assume that posargs have choices (current diff)
+- Consolidate repeated code
